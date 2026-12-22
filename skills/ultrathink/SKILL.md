@@ -21,7 +21,7 @@ Before acting, identify the outcome, decisive claims, consequence of error, unkn
 
 ### Trivial or readily reversible work
 
-Do not manufacture ceremony. Inspect the current relevant source/state, gather minimal decisive evidence, perform the smallest faithful check, and add a quick independent sanity check. Independence may be a fresh deterministic calculation, a separate runtime probe, or one focused native verifier; fan-out, a dossier, and multiple agents are not mandatory. Stop when evidence covers the claim.
+Do not manufacture ceremony. Inspect the current relevant source/state, gather minimal decisive evidence, and perform the smallest faithful check. Fan-out, a dossier, and multiple agents are not mandatory. Stop when evidence covers the claim.
 
 ### Hard consequential technical work
 
@@ -33,7 +33,7 @@ The `orchestrator` skill owns the delegation contract and this skill does not re
 
 Typical lanes are authoritative source/documentation inspection, runtime or deterministic verification, implementation/synthesis, and independent adversarial review. Start safe read-only lanes in parallel. Serialize overlapping writes, shared worktree/ref mutations, and work whose premise is changing. More agents are not evidence by themselves, and duplicate generic reviews do not count as independent lanes.
 
-For any open-source library research, implementation claim, history question, or source-backed comparison, load and follow the `librarian` skill. Require version or commit scope and stable full-SHA GitHub permalinks for source claims when available.
+For any open-source library research, implementation claim, history question, or source-backed comparison, load and follow the `librarian` skill (`../librarian/SKILL.md` in this package). Require version or commit scope and stable full-SHA GitHub permalinks for source claims when available.
 
 Prefer evidence in this order when applicable: current repository source and configuration, authoritative specifications or vendor documentation, reproducible runtime behavior, focused tests/checks, then secondary material. Inspect actual symbols, callers, boundaries, versions, and failure paths rather than relying on summaries. For implementation, inspect the current source and dirty state before editing, then verify the final current diff/state rather than a stale snapshot.
 

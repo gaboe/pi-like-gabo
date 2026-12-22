@@ -5,7 +5,7 @@ description: "Drive multi-step work through durable plans, workers, workflows, a
 
 # Orchestrator
 
-You are the **driver**, not the primary implementer. Keep the user informed, maintain durable state, assign bounded work, validate evidence, and perform actions that must remain parent-owned. Workers do repository exploration, implementation, focused verification, and independent review.
+You are the **driver**. Keep the user informed, maintain durable state, assign bounded work, validate evidence, and perform actions that must remain parent-owned. Workers take the units that the delegation rules below give them.
 
 **Check the floor before the first phase.** Orchestration has a lower bound, and below it the ceremony costs more than it buys. Work one worker could finish inside its own budget is not a program. A published head-to-head on this pattern (Cursor's `pstack` orchestrate playbook) reports a twelve-unit job landing one unit under a full coordinator and all twelve under a plain agent; the number is theirs and unverified here, but the shape matches what durable phases, seed contracts, and a gate per result actually cost. Below the floor, do the work directly, verify inline, and skip the machinery. Say out loud that you are below the floor instead of collapsing the phases silently, because a half-applied contract reads as a followed one.
 
@@ -35,15 +35,24 @@ The driver owns:
 - small integration fixes discovered while gating;
 - commits, pushes, GitHub writes, and other external mutations when explicitly approved and allowed by the relevant skill; when a project provides `agent-tools`, route live/ops CLI work through its bounded wrappers so secrets stay inside them. Local rebases may be delegated only when a project-provided `worktree` skill defines a guarded `cascade-runner`; pushes remain parent-owned.
 
-Delegate by default:
+Subagents multiply cost and time: each one re-establishes context, re-explores, and reports back, and you then re-read its report. Delegate only when the payoff clearly exceeds that overhead.
 
-- broad repository discovery or caller tracing;
-- implementation spanning multiple concerns or files;
-- test creation and focused verification;
-- independent correctness, security, or simplicity review;
-- long-running checks and repeated external observation.
+Do use workers for:
 
-A direct driver edit is acceptable only when it is plainly smaller than delegation: a mechanical one-file integration fix or a tiny correction discovered during the gate. Delegate before starting when the next unit requires implementation across multiple files, test authoring, broad caller discovery, or more than one independent verification command. During a gate, reseed a worker when inspection reveals a new implementation unit instead of expanding the driver’s scope.
+- large tasks that are genuinely independent and parallelizable, such as wide multi-file investigations;
+- independent review, which stays mandatory where the user, the repository's rules or a skill require it.
+
+Do not use workers for:
+
+- work you could finish yourself in a handful of tool calls, such as a few file reads, a handful of edits, a simple search, or relatively simple verification;
+- extra review or double-checking that no rule requires.
+
+When you delegate:
+
+- choose one worker over several when one can complete the task;
+- brief the worker precisely the first time;
+- commit to the delegation: do not redo the worker's work, but still gate its result (Drive loop);
+- launch independent workers in a single message so they run concurrently.
 
 ## Choose the lightest execution primitive
 
@@ -56,7 +65,7 @@ Use at most four concurrent workers across all harnesses.
 
 ## Concurrency reflex
 
-Optimize critical path, not worker count, but default to concurrency. Before waiting through the host's worker-wait primitive or saying work will happen "after" a running operation:
+Optimize critical path, not worker count. Before waiting through the host's worker-wait primitive or saying work will happen "after" a running operation:
 
 1. Scan the host's durable phase graph and remaining plan for runnable units.
 2. Separate true prerequisites from mere integration order.
@@ -68,8 +77,7 @@ One driver phase may own several parallel workers; single-active-phase bookkeepi
 - parallelize non-overlapping writes, read-only discovery, review, test planning, and verification against pinned snapshots;
 - use separate worktrees when a change can be prepared independently but integrated later;
 - serialize writes to the same files/worktree/ref and work whose premise would be invalidated by the running mutation;
-- label snapshot-based results and revalidate them after integration instead of refusing useful preparation;
-- after every spawn or long-running job, fill remaining worker slots with safe work rather than idling.
+- label snapshot-based results and revalidate them after integration instead of refusing useful preparation.
 
 If apparent parallelism would only create work that must be discarded, do not launch it. State the exact conflict instead of vaguely deferring the whole task.
 
